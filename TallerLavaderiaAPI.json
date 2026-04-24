@@ -1,0 +1,428 @@
+{
+  "info": {
+    "name": "Taller Lavandería API",
+    "description": "Colección de peticiones para probar la API del taller de lavandería",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Clientes",
+      "item": [
+        {
+          "name": "Crear Cliente",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/clientes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Juan Pérez\",\n    \"telefono\": \"+593987654321\",\n    \"email\": \"juan@example.com\",\n    \"direccion\": \"Av. Principal 123\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Clientes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Cliente por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/clientes/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Cliente",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/clientes/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Juan Pérez Actualizado\",\n    \"telefono\": \"+593987654321\",\n    \"email\": \"juan.actualizado@example.com\",\n    \"direccion\": \"Av. Secundaria 456\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar Cliente",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/clientes/1",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Vehículos",
+      "item": [
+        {
+          "name": "Crear Vehículo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/vehiculos?clienteId=1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"placa\": \"ABC-1234\",\n    \"marca\": \"Toyota\",\n    \"modelo\": \"Corolla\",\n    \"color\": \"Blanco\",\n    \"tipo\": \"SEDAN\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Vehículos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehiculos",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Vehículo por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehiculos/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Vehículos por Cliente",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/vehiculos/cliente/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Vehículo",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/vehiculos/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"placa\": \"ABC-1234\",\n    \"marca\": \"Toyota\",\n    \"modelo\": \"Corolla\",\n    \"color\": \"Gris\",\n    \"tipo\": \"SEDAN\"\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Tipos de Servicio",
+      "item": [
+        {
+          "name": "Crear Tipo de Servicio - Lavado Básico",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tipos-servicio",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Lavado Básico\",\n    \"descripcion\": \"Lavado exterior estándar\",\n    \"tipoCalculo\": \"FIJO\",\n    \"precioBase\": 15.00\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Tipo de Servicio - Lavado Premium",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tipos-servicio",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Lavado Premium\",\n    \"descripcion\": \"Lavado completo con encerado\",\n    \"tipoCalculo\": \"POR_TIPO_VEHICULO\",\n    \"precioBase\": 25.00\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear Tipo de Servicio - Cambio de Aceite",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/tipos-servicio",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Cambio de Aceite\",\n    \"descripcion\": \"Cambio de aceite según tipo de vehículo\",\n    \"tipoCalculo\": \"PERSONALIZADO\",\n    \"precioBase\": 40.00\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Tipos de Servicio",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tipos-servicio",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Tipo de Servicio por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/tipos-servicio/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Actualizar Tipo de Servicio",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/tipos-servicio/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"nombre\": \"Lavado Básico\",\n    \"descripcion\": \"Lavado exterior con jabonado\",\n    \"tipoCalculo\": \"FIJO\",\n    \"precioBase\": 18.00\n}"
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Órdenes",
+      "item": [
+        {
+          "name": "Crear Orden con Servicios",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ordenes",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"vehiculoId\": 1,\n    \"notas\": \"Cliente prefers premium products\",\n    \"servicios\": [\n        {\n            \"tipoServicioId\": 1,\n            \"vehiculoId\": 1,\n            \"notes\": \"\"\n        },\n        {\n            \"tipoServicioId\": 2,\n            \"vehiculoId\": 1,\n            \"notes\": \"\"\n        }\n    ]\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Órdenes",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ordenes",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Orden por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ordenes/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Detalle de Orden",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ordenes/1/detalle",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar Servicio a Orden",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/ordenes/1/servicios",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"tipoServicioId\": 3,\n    \"vehiculoId\": 1,\n    \"notas\": \"Aceite sintético\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar Estado de Orden - En Proceso",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ordenes/1/estado?estado=EN_PROCESO",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar Estado de Orden - Finalizada",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ordenes/1/estado?estado=FINALIZADA",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Cambiar Estado de Orden - Entregada",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/api/ordenes/1/estado?estado=ENTREGADA",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Órdenes por Estado",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/ordenes/estado?estado=REGISTRADA",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Cancelar Orden",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/api/ordenes/1",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "Pagos",
+      "item": [
+        {
+          "name": "Registrar Pago - Efectivo",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/pagos/orden/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"monto\": 50.00,\n    \"metodoPago\": \"EFECTIVO\",\n    \"referencia\": \"Pago en caja\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Registrar Pago - Tarjeta",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/api/pagos/orden/1",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n    \"monto\": 30.00,\n    \"metodoPago\": \"TARJETA_CREDITO\",\n    \"referencia\": \"Visa ****1234\"\n}"
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Pagos",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pagos",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Obtener Pago por ID",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pagos/1",
+            "header": []
+          },
+          "response": []
+        },
+        {
+          "name": "Listar Pagos por Orden",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/api/pagos/orden/1",
+            "header": []
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

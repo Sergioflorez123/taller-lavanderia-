@@ -1,0 +1,346 @@
+@startuml TallerLavaderia
+
+!theme plain
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+
+
+
+package "model" {
+    
+    class Cliente {
+        -id: Long
+        -nombre: String
+        -telefono: String
+        -email: String
+        -direccion: String
+        -fechaRegistro: LocalDateTime
+        -activo: Boolean
+    }
+    
+    class Vehiculo {
+        -id: Long
+        -placa: String
+        -marca: String
+        -modelo: String
+        -color: String
+        -tipo: TipoVehiculo
+    }
+    
+    enum TipoVehiculo {
+        SEDAN
+        SUV
+        CAMIONETA
+        MOTOCICLETA
+    }
+    
+    class TipoServicio {
+        -id: Long
+        -nombre: String
+        -descripcion: String
+        -tipoCalculo: TipoCalculo
+        -precioBase: BigDecimal
+        -activo: Boolean
+    }
+    
+    enum TipoCalculo {
+        FIJO
+        POR_TIPO_VEHICULO
+        PERSONALIZADO
+    }
+    
+    class Servicio {
+        -id: Long
+        -precio: BigDecimal
+        -notas: String
+        -fechaRegistro: LocalDateTime
+    }
+    
+    class Orden {
+        -id: Long
+        -estado: EstadoOrden
+        -fechaCreacion: LocalDateTime
+        -fechaActualizacion: LocalDateTime
+        -total: BigDecimal
+        -notas: String
+    }
+    
+    enum EstadoOrden {
+        REGISTRADA
+        EN_PROCESO
+        FINALIZADA
+        ENTREGADA
+        CANCELADA
+    }
+    
+    class OrdenServicio {
+        -id: Long
+        -precioUnitario: BigDecimal
+        -cantidad: Integer
+        -subtotal: BigDecimal
+    }
+    
+    class Pago {
+        -id: Long
+        -monto: BigDecimal
+        -fechaPago: LocalDateTime
+        -referencia: String
+        -estado: EstadoPago
+    }
+    
+    enum MetodoPago {
+        EFECTIVO
+        TARJETA_CREDITO
+        TARJETA_DEBITO
+        TRANSFERENCIA
+        QR
+    }
+    
+    enum EstadoPago {
+        PENDIENTE
+        COMPLETADO
+        FALLIDO
+        REEMBOLSADO
+    }
+}
+
+
+
+Cliente "1" --> "*" Vehiculo : tiene
+Vehiculo "1" --> "1" Cliente : pertenece
+Orden "1" --> "1" Vehiculo : atiende
+Orden "1" --> "*" OrdenServicio : contiene
+Orden "1" --> "1" EstadoOrden : tiene
+OrdenServicio "*" --> "1" Servicio : incluye
+OrdenServicio "*" --> "1" Orden : pertenece
+OrdenServicio "0..1" --> "1" TipoServicio : es_tipo
+Orden "1" --> "1" MetodoPago : paga_con
+Pago "1" --> "1" Orden : corresponde
+Pago "1" --> "1" MetodoPago : usando
+Pago "1" --> "1" EstadoPago : tiene
+
+
+
+package "repository" {
+    
+    interface ClienteRepository {
+        +save(cliente: Cliente): Cliente
+        +findById(id: Long): Optional<Cliente>
+        +findAll(): List<Cliente>
+        +deleteById(id: Long): void
+        +findByEmail(email: String): Optional<Cliente>
+        +findByTelefono(telefono: String): Optional<Cliente>
+        +findByActivo(activo: Boolean): List<Cliente>
+    }
+    
+    interface VehiculoRepository {
+        +save(vehiculo: Vehiculo): Vehiculo
+        +findById(id: Long): Optional<Vehiculo>
+        +findAll(): List<Vehiculo>
+        +deleteById(id: Long): void
+        +findByPlaca(placa: String): Optional<Vehiculo>
+        +findByClienteId(clienteId: Long): List<Vehiculo>
+    }
+    
+    interface TipoServicioRepository {
+        +save(tipo: TipoServicio): TipoServicio
+        +findById(id: Long): Optional<TipoServicio>
+        +findAll(): List<TipoServicio>
+        +deleteById(id: Long): void
+        +findByActivo(activo: Boolean): List<TipoServicio>
+    }
+    
+    interface ServicioRepository {
+        +save(servicio: Servicio): Servicio
+        +findById(id: Long): Optional<Servicio>
+        +findAll(): List<Servicio>
+        +deleteById(id: Long): void
+        +findByVehiculoId(vehiculoId: Long): List<Servicio>
+    }
+    
+    interface OrdenRepository {
+        +save(orden: Orden): Orden
+        +findById(id: Long): Optional<Orden>
+        +findAll(): List<Orden>
+        +deleteById(id: Long): void
+        +findByEstado(estado: EstadoOrden): List<Orden>
+        +findByVehiculoId(vehiculoId: Long): List<Orden>
+    }
+    
+    interface OrdenServicioRepository {
+        +save(ordenServicio: OrdenServicio): OrdenServicio
+        +findById(id: Long): Optional<OrdenServicio>
+        +findAll(): List<OrdenServicio>
+        +deleteById(id: Long): void
+        +findByOrdenId(ordenId: Long): List<OrdenServicio>
+        +deleteByOrdenId(ordenId: Long): void
+    }
+    
+    interface PagoRepository {
+        +save(pago: Pago): Pago
+        +findById(id: Long): Optional<Pago>
+        +findAll(): List<Pago>
+        +deleteById(id: Long): void
+        +findByOrdenId(ordenId: Long): List<Pago>
+        +findByEstado(estado: EstadoPago): List<Pago>
+    }
+}
+
+ClienteRepository ..> Cliente
+VehiculoRepository ..> Vehiculo
+TipoServicioRepository ..> TipoServicio
+ServicioRepository ..> Servicio
+OrdenRepository ..> Orden
+OrdenServicioRepository ..> OrdenServicio
+PagoRepository ..> Pago
+
+
+
+package "service" {
+    
+    class ClienteService {
+        -clienteRepository: ClienteRepository
+        +crearCliente(datos: ClienteDTO): ClienteDTO
+        +actualizarCliente(id: Long, datos: ClienteDTO): ClienteDTO
+        +obtenerCliente(id: Long): ClienteDTO
+        +listarClientes(): List<ClienteDTO>
+        +eliminarCliente(id: Long): void
+        +buscarPorEmail(email: String): Optional<Cliente>
+        +buscarPorTelefono(telefono: String): Optional<Cliente>
+    }
+    
+    class VehiculoService {
+        -vehiculoRepository: VehiculoRepository
+        -clienteRepository: ClienteRepository
+        +crearVehiculo(datos: VehiculoDTO, clienteId: Long): VehiculoDTO
+        +actualizarVehiculo(id: Long, datos: VehiculoDTO): VehiculoDTO
+        +obtenerVehiculo(id: Long): VehiculoDTO
+        +listarVehiculos(): List<VehiculoDTO>
+        +listarVehiculosPorCliente(clienteId: Long): List<VehiculoDTO>
+        +buscarPorPlaca(placa: String): Optional<Vehiculo>
+        +existeVehiculo(id: Long): boolean
+    }
+    
+    class TipoServicioService {
+        -tipoServicioRepository: TipoServicioRepository
+        +crearTipoServicio(datos: TipoServicioDTO): TipoServicioDTO
+        +actualizarTipoServicio(id: Long, datos: TipoServicioDTO): TipoServicioDTO
+        +obtenerTipoServicio(id: Long): TipoServicioDTO
+        +listarTipoServicios(): List<TipoServicioDTO>
+        +buscarPorNombre(nombre: String): Optional<TipoServicio>
+        +existeTipoServicio(id: Long): boolean
+    }
+    
+    class OrdenService {
+        -ordenRepository: OrdenRepository
+        -ordenServicioRepository: OrdenServicioRepository
+        -vehiculoRepository: VehiculoRepository
+        -servicioRepository: ServicioRepository
+        -tipoServicioRepository: TipoServicioRepository
+        +crearOrden(datos: OrdenDTO): OrdenDTO
+        +agregarServicio(ordenId: Long, datos: ServicioDTO): OrdenDetalleDTO
+        +cambiarEstado(ordenId: Long, estado: EstadoOrden): OrdenDetalleDTO
+        +obtenerOrden(id: Long): OrdenDTO
+        +obtenerDetalleOrden(id: Long): OrdenDetalleDTO
+        +listarOrdenes(): List<OrdenDTO>
+        +listarOrdenesPorEstado(estado: EstadoOrden): List<OrdenDTO>
+        +cancelarOrden(ordenId: Long): OrdenDTO
+        +calcularTotalOrden(ordenId: Long): BigDecimal
+        +obtenerSaldoPendiente(ordenId: Long): BigDecimal
+    }
+    
+    class PagoService {
+        -pagoRepository: PagoRepository
+        -ordenRepository: OrdenRepository
+        +registrarPago(ordenId: Long, datos: PagoDTO): PagoDTO
+        +obtenerPago(id: Long): PagoDTO
+        +listarPagosPorOrden(ordenId: Long): List<PagoDTO>
+        +listarPagos(): List<PagoDTO>
+        +validarMontoPago(monto: BigDecimal, ordenId: Long): boolean
+        +existeOrden(id: Long): boolean
+    }
+    
+    class ServicioService {
+        -servicioRepository: ServicioRepository
+        -tipoServicioRepository: TipoServicioRepository
+        -vehiculoRepository: VehiculoRepository
+        +crearServicio(datos: ServicioDTO): ServicioDTO
+        +obtenerServicio(id: Long): ServicioDTO
+        +listarServicios(): List<ServicioDTO>
+        +calcularPrecio(tipoId: Long, vehiculoId: Long, precioPersonalizado: BigDecimal): BigDecimal
+    }
+}
+
+ClienteService --> ClienteRepository
+VehiculoService --> VehiculoRepository
+VehiculoService --> ClienteRepository
+TipoServicioService --> TipoServicioRepository
+OrdenService --> OrdenRepository
+OrdenService --> OrdenServicioRepository
+OrdenService --> VehiculoRepository
+OrdenService --> ServicioRepository
+OrdenService --> TipoServicioRepository
+PagoService --> PagoRepository
+PagoService --> OrdenRepository
+ServicioService --> ServicioRepository
+ServicioService --> TipoServicioRepository
+ServicioService --> VehiculoRepository
+
+
+
+package "controller" {
+    
+    class ClienteController {
+        -clienteService: ClienteService
+        +crearCliente(@RequestBody dto: ClienteRequestDTO): ResponseEntity<ClienteResponseDTO>
+        +actualizarCliente(id: Long, @RequestBody dto: ClienteRequestDTO): ResponseEntity<ClienteResponseDTO>
+        +obtenerCliente(id: Long): ResponseEntity<ClienteResponseDTO>
+        +listarClientes(): ResponseEntity<List<ClienteResponseDTO>>
+        +eliminarCliente(id: Long): ResponseEntity<Void>
+    }
+    
+    class VehiculoController {
+        -vehiculoService: VehiculoService
+        +crearVehiculo(@RequestBody dto: VehiculoRequestDTO, @RequestParam clienteId: Long): ResponseEntity<VehiculoResponseDTO>
+        +actualizarVehiculo(id: Long, @RequestBody dto: VehiculoRequestDTO): ResponseEntity<VehiculoResponseDTO>
+        +obtenerVehiculo(id: Long): ResponseEntity<VehiculoResponseDTO>
+        +listarVehiculos(): ResponseEntity<List<VehiculoResponseDTO>>
+        +listarVehiculosPorCliente(@RequestParam clienteId: Long): ResponseEntity<List<VehiculoResponseDTO>>
+    }
+    
+    class TipoServicioController {
+        -tipoServicioService: TipoServicioService
+        +crearTipoServicio(@RequestBody dto: TipoServicioRequestDTO): ResponseEntity<TipoServicioResponseDTO>
+        +actualizarTipoServicio(id: Long, @RequestBody dto: TipoServicioRequestDTO): ResponseEntity<TipoServicioResponseDTO>
+        +obtenerTipoServicio(id: Long): ResponseEntity<TipoServicioResponseDTO>
+        +listarTipoServicios(): ResponseEntity<List<TipoServicioResponseDTO>>
+    }
+    
+    class OrdenController {
+        -ordenService: OrdenService
+        +crearOrden(@RequestBody dto: OrdenRequestDTO): ResponseEntity<OrdenResponseDTO>
+        +agregarServicio(ordenId: Long, @RequestBody dto: ServicioRequestDTO): ResponseEntity<OrdenDetalleDTO>
+        +cambiarEstado(ordenId: Long, @RequestParam estado: EstadoOrden): ResponseEntity<OrdenDetalleDTO>
+        +obtenerOrden(id: Long): ResponseEntity<OrdenResponseDTO>
+        +obtenerDetalleOrden(id: Long): ResponseEntity<OrdenDetalleDTO>
+        +listarOrdenes(): ResponseEntity<List<OrdenResponseDTO>>
+        +listarOrdenesPorEstado(@RequestParam estado: EstadoOrden): ResponseEntity<List<OrdenResponseDTO>>
+        +cancelarOrden(id: Long): ResponseEntity<OrdenResponseDTO>
+    }
+    
+    class PagoController {
+        -pagoService: PagoService
+        +registrarPago(ordenId: Long, @RequestBody dto: PagoRequestDTO): ResponseEntity<PagoResponseDTO>
+        +obtenerPago(id: Long): ResponseEntity<PagoResponseDTO>
+        +listarPagosPorOrden(@RequestParam ordenId: Long): ResponseEntity<List<PagoResponseDTO>>
+        +listarPagos(): ResponseEntity<List<PagoResponseDTO>>
+    }
+}
+
+ClienteController --> ClienteService
+VehiculoController --> VehiculoService
+TipoServicioController --> TipoServicioService
+OrdenController --> OrdenService
+PagoController --> PagoService
+
+@enduml
